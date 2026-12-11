@@ -42,6 +42,10 @@
     GitHub Enterprise Server; certificados internos tratados igual que en Jira Data Center.
   - Q3 → FR-029: datos de issues solo en memoria; caché persistente añadida a Out of Scope.
   - Añadida la sección Out of Scope y la nota sobre el modelo de estados de GitHub (spec 003).
+- Iteración 3 (`/speckit-clarify`, sesión 2026-12-11, C1: B, C2: C, C3: A, C4: B, C5: A):
+  16/16 → 16/16, sin regresiones. Se añadió `## Clarifications` y se actualizaron FR-002a/b/c,
+  FR-010, FR-011b, FR-015a y los escenarios de las historias 1 a 4. El mínimo de Jira Data
+  Center (10.3 LTS) se verificó en la Atlassian Support End of Life Policy el 2026-12-11.
 - Se corrigió la redacción de FR-026 ("MUST NOT bloquear") y FR-029 (requisito incompleto).
 - Las menciones a GitHub, Jira, tokens y "Markdown" describen el dominio pedido por el usuario,
   no decisiones de implementación.

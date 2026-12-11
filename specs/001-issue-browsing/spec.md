@@ -13,6 +13,24 @@ funcionalidad le permite ver y consultar esos issues sin salir del IDE. Es la ba
 funcionalidades futuras (crear ramas, avanzar estados y comentar commits), que no entran en esta
 spec."
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: ¿Qué vista muestra la ventana de issues al abrirse cuando hay más de una conexión? → A: La
+  vista combinada "Todos mis issues" la primera vez; después, la última vista que el usuario usó.
+- Q: ¿Es obligatorio elegir un proyecto o repositorio cuando el filtro de asignado es
+  "cualquiera"? → A: Se usa el proyecto o repositorio asociado al proyecto de NetBeans activo; si
+  no hay asociación, "cualquiera" solo se habilita después de elegir un proyecto o repositorio.
+- Q: ¿Dónde se abre el detalle de un issue? → A: En una pestaña del área de editores, una por
+  issue, sin duplicar si ya está abierta.
+- Q: ¿Cuál es la versión mínima de Jira Data Center/Server soportada? → A: La LTS más antigua
+  que Atlassian sigue soportando. Verificado el 2026-12-11: Jira Software Data Center 10.3 LTS
+  (fin de soporte 31 de marzo de 2027; LTS más reciente: 11.3). Fuente: Atlassian Support End of
+  Life Policy. El mínimo se revisa cada año.
+- Q: ¿Qué tipos de token personal de GitHub se aceptan? → A: Ambos (*classic* y
+  *fine-grained*); la prueba de conexión avisa si el token no ve todos los repositorios.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Registrar y probar una conexión (Priority: P1)
@@ -47,6 +65,12 @@ credenciales y que estas no aparecen en ningún archivo de configuración legibl
    aparece enmascarado y solo se reemplaza si escribe un valor nuevo.
 7. **Given** una conexión guardada, **When** el usuario la elimina y confirma, **Then** la
    conexión y sus credenciales desaparecen del IDE y del almacén seguro.
+8. **Given** un token de GitHub *fine-grained* con acceso solo a algunos repositorios, **When**
+   el usuario prueba la conexión, **Then** la prueba tiene éxito y muestra una advertencia de que
+   algunos issues podrían no aparecer.
+9. **Given** un servidor Jira Data Center/Server con una versión anterior a la mínima soportada,
+   **When** el usuario prueba la conexión, **Then** ve que la versión del servidor no está
+   soportada y cuál es la mínima.
 
 ---
 
@@ -63,9 +87,10 @@ ventana y comprobar que aparecen todos con sus columnas, ordenados por fecha de 
 
 **Acceptance Scenarios**:
 
-1. **Given** una conexión válida, **When** el usuario abre la ventana de issues, **Then** ve los
-   issues abiertos asignados a él con clave, título, estado, tipo/labels, prioridad y fecha de
-   actualización, ordenados del más reciente al más antiguo.
+1. **Given** una conexión válida, **When** el usuario abre la ventana de issues por primera vez,
+   **Then** ve la vista combinada "Todos mis issues" con los issues abiertos asignados a él, con
+   clave, título, estado, tipo/labels, prioridad y fecha de actualización, ordenados del más
+   reciente al más antiguo.
 2. **Given** un servidor sin concepto de prioridad, **When** se muestra la lista, **Then** la
    columna de prioridad aparece vacía o marcada como "no disponible" sin mostrar ningún error.
 3. **Given** que la consulta tarda, **When** la lista se está cargando, **Then** se muestra un
@@ -74,6 +99,8 @@ ventana y comprobar que aparecen todos con sus columnas, ordenados por fecha de 
    mensaje de "sin issues" en lugar de una tabla vacía sin explicación.
 5. **Given** el servidor no responde, **When** se carga la lista, **Then** se informa el problema
    en la propia ventana con una opción para reintentar.
+6. **Given** que el usuario cerró la ventana estando en la vista de una conexión concreta,
+   **When** la vuelve a abrir, **Then** se muestra esa misma vista.
 
 ---
 
@@ -95,14 +122,18 @@ issue en el servidor y refrescar.
    los issues cuyo título o descripción coinciden con ese texto.
 2. **Given** la lista cargada, **When** filtra por un estado, **Then** ve solo issues en ese
    estado; los estados ofrecidos son los que usa el servidor.
-3. **Given** el filtro "asignado a mí" activo, **When** lo cambia a "cualquiera", **Then** ve
-   issues de todos los asignados (y sin asignar) del proyecto o repositorio seleccionado.
+3. **Given** el filtro "asignado a mí" activo y un proyecto o repositorio elegido (o asociado al
+   proyecto de NetBeans activo), **When** lo cambia a "cualquiera", **Then** ve issues de todos
+   los asignados (y sin asignar) de ese proyecto o repositorio.
 4. **Given** varios proyectos o repositorios disponibles, **When** elige uno, **Then** la lista
    se limita a ese proyecto o repositorio.
 5. **Given** un issue que cambió en el servidor, **When** el usuario pulsa "Refrescar", **Then**
    la lista muestra los datos actuales manteniendo los filtros aplicados.
 6. **Given** un filtro que el servidor no admite, **When** se muestra la barra de filtros,
    **Then** ese filtro aparece deshabilitado con una explicación, sin producir errores.
+7. **Given** ningún proyecto o repositorio elegido ni asociado al proyecto de NetBeans activo,
+   **When** el usuario mira el filtro de asignado, **Then** la opción "cualquiera" aparece
+   deshabilitada con la indicación de elegir primero un proyecto o repositorio.
 
 ---
 
@@ -120,9 +151,9 @@ exacta del issue en el navegador.
 
 **Acceptance Scenarios**:
 
-1. **Given** la lista de issues, **When** el usuario abre un issue, **Then** ve clave, título,
-   estado, tipo/labels, prioridad, asignado, autor, fechas, descripción y comentarios en orden
-   cronológico.
+1. **Given** la lista de issues, **When** el usuario abre un issue, **Then** se abre una pestaña
+   en el área de editores con clave, título, estado, tipo/labels, prioridad, asignado, autor,
+   fechas, descripción y comentarios en orden cronológico.
 2. **Given** el detalle abierto, **When** el usuario mira las transiciones, **Then** ve los
    estados a los que podría pasar el issue, sin ningún control que permita ejecutarlas.
 3. **Given** el detalle abierto, **When** el usuario pulsa "Abrir en el navegador", **Then** se
@@ -132,6 +163,8 @@ exacta del issue en el navegador.
    código), sin marcas de formato en crudo.
 5. **Given** un servidor que no informa transiciones, **When** se muestra el detalle, **Then** la
    sección indica "no disponible para este servidor".
+6. **Given** un issue ya abierto en una pestaña, **When** el usuario lo vuelve a abrir desde la
+   lista, **Then** se activa la pestaña existente en lugar de abrir otra.
 
 ---
 
@@ -236,6 +269,14 @@ que se puede consultar cada una y que un fallo en una no afecta a la otra.
 - **FR-002a**: Los servidores con certificados internos (GitHub Enterprise Server y Jira Data
   Center/Server) MUST tratarse igual: si el certificado no es confiable para el IDE, la prueba
   de conexión lo informa como "certificado no válido" antes de guardar.
+- **FR-002b**: El tipo Jira Data Center/Server MUST soportar como mínimo Jira Software Data Center
+  10.3 LTS, la LTS más antigua con soporte de Atlassian al 2026-12-11. Con una versión anterior,
+  la prueba de conexión MUST avisar que la versión no está soportada. Este mínimo MUST revisarse
+  al menos una vez al año (y cuando la versión mínima pierda soporte) y actualizarse a la LTS
+  más antigua soportada en ese momento.
+- **FR-002c**: El tipo GitHub MUST aceptar tokens personales *classic* y *fine-grained*. Si el
+  token no tiene acceso a todos los repositorios del usuario, la prueba de conexión MUST
+  informarlo como advertencia (no como error), indicando que algunos issues podrían no aparecer.
 - **FR-003**: El formulario de conexión MUST mostrar solo los campos de credenciales que
   corresponden al tipo seleccionado.
 - **FR-004**: El usuario MUST poder probar una conexión antes de guardarla; el resultado indica
@@ -252,10 +293,15 @@ que se puede consultar cada una y que un fallo en una no afecta a la otra.
 
 - **FR-009**: El sistema MUST ofrecer una ventana del IDE que liste issues con: clave, título,
   estado, tipo y/o labels, prioridad (si existe) y fecha de última actualización.
-- **FR-010**: La vista inicial de la ventana MUST mostrar los issues abiertos asignados al usuario
-  autenticado, ordenados por fecha de actualización descendente.
+- **FR-010**: La primera vez que se abre, la ventana MUST mostrar la vista combinada "Todos mis
+  issues" (issues abiertos asignados al usuario autenticado en cada conexión, ordenados por fecha
+  de actualización descendente); en aperturas posteriores MUST mostrar la última vista que el
+  usuario usó (combinada o de una conexión concreta).
 - **FR-011**: En la vista de una conexión, el usuario MUST poder filtrar por texto, estado,
   asignado (a mí / cualquiera) y proyecto o repositorio, y combinar los filtros.
+- **FR-011b**: El filtro de asignado "cualquiera" MUST aplicarse siempre a un único proyecto o
+  repositorio: el asociado al proyecto de NetBeans activo si existe; si no, "cualquiera" MUST
+  permanecer deshabilitado hasta que el usuario elija un proyecto o repositorio.
 - **FR-011a**: El sistema MUST ofrecer una vista combinada "Todos mis issues" con los issues
   asignados al usuario en todas sus conexiones. En ella solo se puede filtrar por "asignado a mí"
   y por texto; cada fila MUST indicar la conexión de origen. Los filtros por estado (y por
@@ -270,6 +316,8 @@ que se puede consultar cada una y que un fallo en una no afecta a la otra.
 - **FR-015**: El usuario MUST poder abrir el detalle de un issue con: clave, título, estado,
   tipo/labels, prioridad, asignado, autor, fechas de creación y actualización, descripción y
   comentarios en orden cronológico.
+- **FR-015a**: El detalle MUST abrirse en una pestaña del área de editores del IDE, una por
+  issue; abrir un issue que ya tiene pestaña MUST activar esa pestaña en lugar de duplicarla.
 - **FR-016**: El detalle MUST mostrar las transiciones de estado disponibles en modo solo
   lectura, sin controles que las ejecuten.
 - **FR-017**: El detalle MUST ofrecer una acción para abrir el issue en el navegador.
@@ -380,7 +428,8 @@ que se puede consultar cada una y que un fallo en una no afecta a la otra.
 - La búsqueda por texto se resuelve en el servidor y cubre al menos el título y la descripción.
 - La sugerencia automática de asociación aplica solo a remotes de GitHub, como pide la
   descripción; para Jira la asociación es manual.
-- Jira Data Center/Server se soporta en versiones que ofrecen tokens personales de acceso.
+- Jira Data Center/Server se soporta desde la versión 10.3 LTS (ver FR-002b); todas las versiones
+  soportadas ofrecen tokens personales de acceso.
 - Las conexiones respetan la configuración de proxy del IDE.
 - La lista carga por páginas de un tamaño razonable (por ejemplo, 50 issues) con opción de
   cargar más.
