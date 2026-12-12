@@ -134,6 +134,11 @@ issue en el servidor y refrescar.
 7. **Given** ningún proyecto o repositorio elegido ni asociado al proyecto de NetBeans activo,
    **When** el usuario mira el filtro de asignado, **Then** la opción "cualquiera" aparece
    deshabilitada con la indicación de elegir primero un proyecto o repositorio.
+8. **Given** una lista con más resultados de los cargados, **When** el usuario ordena por fecha de
+   actualización o de creación, **Then** la lista se vuelve a consultar con ese orden en el
+   servidor; **When** ordena por otra columna (por ejemplo, título o prioridad), **Then** se
+   ordenan solo los issues cargados y se muestra la indicación "ordenado sobre N issues
+   cargados".
 
 ---
 
@@ -309,7 +314,11 @@ que se puede consultar cada una y que un fallo en una no afecta a la otra.
 - **FR-012**: El usuario MUST poder refrescar la lista manualmente conservando los filtros
   activos.
 - **FR-013**: La lista MUST cargarse por páginas y permitir solicitar más resultados.
-- **FR-014**: La lista MUST permitir ordenar por cualquiera de sus columnas.
+- **FR-014**: La lista MUST permitir ordenar por cualquiera de sus columnas. El orden por fecha de
+  actualización y por fecha de creación lo aplica el servidor sobre todos los resultados. El
+  resto de columnas se ordena solo sobre los issues ya cargados, y la lista MUST indicar de forma
+  visible que ese orden se aplica sobre los N issues cargados (por ejemplo, "Ordenado sobre 50
+  issues cargados").
 
 **Detalle de issue**
 
