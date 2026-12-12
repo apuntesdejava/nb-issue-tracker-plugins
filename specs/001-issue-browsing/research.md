@@ -228,6 +228,27 @@ visible se conserva.
 - Cabecera `X-GitHub-Api-Version`: la documentación muestra `2026-03-10` y `2022-11-28`. Se
   fijará explícitamente la versión que validen los fixtures.
 
+### Regla de solo lectura (FR-027)
+
+Todos los endpoints de la 001 se consumen con `GET`, incluida la búsqueda de Jira Cloud
+(`GET /rest/api/3/search/jql`). La suite de contrato (`ReadOnlyRequestVerifier`) falla si un
+proveedor emite otro método. Si en el futuro un endpoint de lectura solo existiera como `POST`
+(p. ej. la variante `POST /rest/api/3/search/jql` para JQL muy largos), se declararía como
+**excepción de solo lectura** en `ProviderFixture.readOnlyPostExceptions()` y en esta sección.
+Hoy la lista está vacía.
+
+### Fixtures de prueba: origen y datos
+
+- **Nunca** se graban fixtures desde instancias del trabajo o de clientes. Solo se usan
+  instancias propias (por ejemplo, la imagen Docker de Jira Software con licencia de evaluación) o
+  respuestas escritas a mano a partir de la documentación.
+- Los fixtures solo llevan **datos sintéticos** (usuarios, proyectos, textos y URLs inventados).
+- Al grabar, se eliminan las cabeceras `Authorization` y `Cookie` (y cualquier token) antes de
+  versionar.
+- Mientras no exista una grabación propia de Jira DC 10.3 y 11.3, los fixtures de Jira DC están
+  escritos a mano y marcados como **no verificados**
+  (`issue-tracker-jira/src/test/resources/jira/dc/UNVERIFIED.md`); ver RK-1.
+
 ---
 
 ## R5. Proxy y certificados con `java.net.http.HttpClient`
@@ -303,6 +324,9 @@ compromete esa elección.
    `ssh://git@host[:port]/owner/repo(.git)`.
 4. Compara `host` con el de cada conexión GitHub registrada (github.com o GitHub Enterprise
    Server) para sugerir la asociación (FR-020).
+5. **Varios remotes**: devuelve todos con su nombre, con `origin` primero. Si `origin` coincide
+   con una conexión, se sugiere `origin`. Si no y hay varios remotes de GitHub, el usuario elige;
+   con un único candidato, se sugiere directamente.
 
 **Hechos verificados**:
 

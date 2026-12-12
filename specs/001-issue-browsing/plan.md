@@ -135,7 +135,7 @@ la tabla de riesgos de [research.md](./research.md) y no requieren excepción co
 | III | Sin librerías externas en tiempo de ejecución. `org.json.simple` está encapsulado en `core.support` con verificación en el build (`verifyRuntime=fail`, `JsonEncapsulationTest`). | ✅ |
 | IV | `Credentials` borra sus `char[]` y enmascara `toString()`. Las excepciones solo llevan `safeDetail`. `ProxyOnlyAuthenticator` evita diálogos ante 401 (RK-6). Operaciones bloqueantes fuera del EDT, cancelables por interrupción. | ✅ |
 | V | El SPI no tiene ningún método de escritura. Las transiciones son datos, sin operación asociada. | ✅ |
-| VI | `IssueTrackerProviderContract` y `ProviderFixture` (WireMock) son obligatorios para los 3 proveedores. Hay tests de sanitizador, autenticador, lector de git y encapsulación JSON. | ✅ |
+| VI | Las 4 clases de contrato (`ConnectionTestContract`, `IssueSearchContract`, `IssueDetailContract`, `RemoteMatchContract`), `ReadOnlyRequestVerifier` y `ProviderFixture` (WireMock) son obligatorias para los 3 proveedores. Hay tests de sanitizador, autenticador, lector de git y encapsulación JSON. | ✅ |
 | VII–X | Sin cambios respecto a la evaluación inicial. | ✅ |
 
 **Resultado**: **PASA** tras el diseño, sin violaciones.
@@ -166,7 +166,8 @@ groupId `com.apuntesdejava.nb.issuetracker`. Cada módulo tiene como *code name 
 groupId más un sufijo (p. ej. `com.apuntesdejava.nb.issuetracker.api`).
 
 ```text
-pom.xml                                  # Padre (packaging pom): versiones, BOM RELEASE320, RAT, release=21
+pom.xml                                  # Padre (packaging pom): propiedad netbeans.version=RELEASE320
+                                         # (no existe un BOM oficial), RAT, release=21
 issue-tracker-api/                       # NBM · API y SPI neutral (paquetes públicos)
 ├── src/main/java/com/apuntesdejava/nb/issuetracker/api/   # Issue, IssueKey, Comment, Transition,
 │                                                          # IssueQuery, Capability, TrackerException…

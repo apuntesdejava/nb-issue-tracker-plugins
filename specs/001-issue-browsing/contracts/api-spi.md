@@ -244,7 +244,7 @@ public record ConnectionWarning(Kind kind, String message) {
 }
 
 /** URL de un remote git ya normalizada por core (GitRemoteReader). */
-public record GitRemoteUrl(String host, int port, String path) {}
+public record GitRemoteUrl(String remoteName, String host, int port, String path) {}  // remoteName: "origin", "upstream"…
 
 public interface IssueTrackerConnection extends AutoCloseable {
 
@@ -302,25 +302,47 @@ public final class HtmlSanitizer {
 ```java
 package com.apuntesdejava.nb.issuetracker.contract;
 
-/** Cada proveedor la extiende con un fixture WireMock propio. */
-public abstract class IssueTrackerProviderContract {
+// Cuatro clases abstractas, una por historia, para que cada proveedor las vaya cumpliendo por
+// fases (tasks.md T030). Cada proveedor extiende las cuatro con su fixture WireMock.
 
-    /** Arranca el servidor simulado del proveedor y devuelve su configuración. */
+/** US1: prueba de conexión. */
+public abstract class ConnectionTestContract {
     protected abstract ProviderFixture fixture();
-
-    // Casos de contrato (implementados aquí, @Test), entre otros:
     //  testWithValidCredentialsReturnsUser
     //  testWithInvalidCredentialsThrowsAuthenticationFailed
+    //  credentialsNeverAppearInExceptionsOrToString
+}
+
+/** US2/US3: búsqueda y paginación. */
+public abstract class IssueSearchContract {
+    protected abstract ProviderFixture fixture();
     //  myOpenIssuesExcludesDoneAndIsSortedByUpdatedDesc
     //  searchPaginatesUntilNextIsEmpty
     //  anyAssigneeWithoutContainerIsRejected
     //  capabilityAbsentMeansFieldAlwaysEmpty         (p. ej. sin PRIORITY → priority vacío)
-    //  issueDetailCommentsAreChronological
-    //  missingIssueThrowsIssueNotFound
     //  rateLimitResponseThrowsRateLimitedWithRetryAt
     //  serverErrorThrowsServerUnavailable
-    //  credentialsNeverAppearInExceptionsOrToString
+}
+
+/** US4: detalle. */
+public abstract class IssueDetailContract {
+    protected abstract ProviderFixture fixture();
+    //  issueDetailCommentsAreChronological
+    //  missingIssueThrowsIssueNotFound
+}
+
+/** US5: asociación con remotes git. */
+public abstract class RemoteMatchContract {
+    protected abstract ProviderFixture fixture();
     //  matchRemoteIsLocalAndDoesNotCallServer
+}
+
+/**
+ * FR-027 (solo lectura): las cuatro clases lo invocan en @AfterEach. Falla si el journal de
+ * WireMock contiene métodos distintos de GET, salvo las excepciones declaradas por el fixture.
+ */
+public final class ReadOnlyRequestVerifier {
+    public static void assertOnlyReadRequests(WireMockServer server, Set<String> readOnlyPostExceptions);
 }
 
 public interface ProviderFixture extends AutoCloseable {
@@ -332,5 +354,8 @@ public interface ProviderFixture extends AutoCloseable {
     IssueKey missingIssue();
     void stubRateLimited(Duration retryAfter);
     void stubServerError(int status);
+    WireMockServer server();
+    /** Rutas POST de solo lectura admitidas (p. ej. una búsqueda que solo exista por POST). Hoy: vacío. */
+    default Set<String> readOnlyPostExceptions() { return Set.of(); }
 }
 ```

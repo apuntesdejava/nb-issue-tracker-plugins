@@ -32,7 +32,11 @@ Resultado esperado:
 
   | Conjunto | Qué valida |
   |----------|------------|
-  | Contrato (`IssueTrackerProviderContract`) | Ejecutado por `github`, `jira-cloud` y `jira-dc` contra WireMock: identidad, paginación, filtros, capacidades, errores, cancelación y ausencia de credenciales en excepciones. |
+  | Contrato: `ConnectionTestContract`, `IssueSearchContract`, `IssueDetailContract`, `RemoteMatchContract` | Ejecutadas por `github`, `jira-cloud` y `jira-dc` contra WireMock: identidad, paginación, filtros, capacidades, errores y ausencia de credenciales en excepciones. Además, `ReadOnlyRequestVerifier` comprueba que solo se emiten peticiones `GET` (FR-027). |
+  | Rendimiento del proveedor | Búsqueda y mapeo de 100 issues contra WireMock en menos de 1 s, sin UI (SC-002). |
+  | `IssueDataNotPersistedTest` | Tras listar y abrir issues, ni el userdir de test ni `NbPreferences` contienen texto de issues (FR-029). |
+  | `LoadCancellationOnCloseTest` | Cerrar la ventana o el IDE cancela las cargas en curso (FR-026). |
+  | `AssociationSuggesterTest` | Varios remotes: prioridad de `origin`; si no hay coincidencia, el usuario elige (FR-020). |
   | Mapeo por proveedor | Tablas de [contracts/provider-mapping.md](./contracts/provider-mapping.md): estados, campos, exclusión de PR, escapado de JQL, cálculo de `retryAt`. |
   | `HtmlSanitizer` | Fixtures reales de GitHub y Jira, y casos maliciosos (research R3). |
   | `ProxyOnlyAuthenticator` | RK-6: el 401 del servidor no pide credenciales; el 407 del proxy sí se resuelve. |

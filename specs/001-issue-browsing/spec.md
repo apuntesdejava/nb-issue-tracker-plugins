@@ -101,6 +101,8 @@ ventana y comprobar que aparecen todos con sus columnas, ordenados por fecha de 
    en la propia ventana con una opción para reintentar.
 6. **Given** que el usuario cerró la ventana estando en la vista de una conexión concreta,
    **When** la vuelve a abrir, **Then** se muestra esa misma vista.
+7. **Given** una carga de issues en curso, **When** el usuario cierra la ventana o el IDE,
+   **Then** la carga se cancela sin errores ni diálogos pendientes.
 
 ---
 
@@ -201,6 +203,11 @@ preseleccionado al consultar issues desde ese proyecto.
    **Then** la asociación se marca como rota con opción de reasignarla, sin errores.
 5. **Given** que el usuario rechazó una sugerencia, **When** vuelve a abrir el proyecto,
    **Then** no se le vuelve a sugerir la misma asociación.
+6. **Given** un proyecto git con remotes `origin` y `upstream` de GitHub, y `origin` apunta a una
+   conexión registrada, **When** se sugiere la asociación, **Then** se propone el repositorio de
+   `origin`.
+7. **Given** un proyecto git sin `origin` coincidente y con varios remotes de GitHub, **When** se
+   sugiere la asociación, **Then** el usuario elige el remote antes de aceptar.
 
 ---
 
@@ -252,10 +259,11 @@ que se puede consultar cada una y que un fallo en una no afecta a la otra.
 - **Gran cantidad de issues** (cientos o miles): la lista se carga por páginas y permite pedir
   más resultados sin congelar la ventana.
 - **Issue eliminado o movido** mientras se ve su detalle: al refrescar se informa que ya no
-  existe o se sigue su nueva clave si el servidor lo indica.
+  existe o se movió. Seguir la clave nueva queda fuera de alcance (ver Out of Scope).
 - **Pull requests de GitHub**: no aparecen en la lista de issues (ver Assumptions).
-- **Proyecto git con varios remotes** o remote que no es de GitHub: no se sugiere asociación
-  automática o se ofrece elegir entre los remotes de GitHub detectados.
+- **Proyecto git con varios remotes**: se prioriza `origin` si apunta a una conexión GitHub
+  registrada; si no existe o no coincide y hay varios remotes de GitHub, el usuario elige cuál
+  asociar. Si ningún remote es de GitHub, no se sugiere asociación automática.
 - **Cerrar la ventana o el IDE durante una carga**: la operación se cancela sin errores ni
   diálogos pendientes.
 
@@ -419,6 +427,7 @@ que se puede consultar cada una y que un fallo en una no afecta a la otra.
 - Crear ramas desde un issue.
 - Notificaciones.
 - Caché persistente de issues (posible spec futura).
+- Seguir la clave nueva de un issue movido.
 
 ## Assumptions
 

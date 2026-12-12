@@ -42,3 +42,8 @@ specs/001-issue-browsing/   # spec, plan, research, data-model, contracts, quick
   guardados de otras cuentas (`gh auth token`, `GH_TOKEN`, credential helpers alternativos).
 - Ante cualquier error de autenticación o de permisos en `git push`, `git fetch` o `gh`:
   detenerse y preguntar al usuario. No intentar resolverlo por cuenta propia.
+- **Fixtures de prueba**:
+  - Nunca grabarlos desde instancias del trabajo o de clientes. Solo se permiten instancias propias
+    (p. ej. Docker con licencia de evaluación) o fixtures escritos a mano.
+  - Solo llevan datos sintéticos.
+  - Al grabar, eliminar las cabeceras `Authorization` y `Cookie` antes de versionar.
